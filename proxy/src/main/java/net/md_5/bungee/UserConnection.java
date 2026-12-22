@@ -181,7 +181,10 @@ public final class UserConnection implements ProxiedPlayer
         forgeClientHandler = new ForgeClientHandler( this );
 
         // Set whether the connection has a 1.8 FML marker in the handshake.
-        forgeClientHandler.setFmlTokenInHandshake( this.getPendingConnection().getExtraDataInHandshake().contains( ForgeConstants.FML_HANDSHAKE_TOKEN ) );
+        if ( this.getPendingConnection().getExtraDataInHandshake().contains( ForgeConstants.FML_HANDSHAKE_TOKEN ) )
+        {
+            forgeClientHandler.setFmlTokenInHandshake( true );
+        }
     }
 
     public void sendPacket(PacketWrapper packet)
@@ -220,7 +223,7 @@ public final class UserConnection implements ProxiedPlayer
 
     public void connectNow(ServerInfo target)
     {
-        dimensionChange = true;
+        sendDimensionSwitch();
         connect( target );
     }
 
@@ -622,6 +625,13 @@ public final class UserConnection implements ProxiedPlayer
             unsafe.sendPacket( new SetCompression( compressionThreshold ) );
             ch.setCompressionThreshold( compressionThreshold );
         }
+    }
+
+    public void sendDimensionSwitch()
+    {
+        this.dimensionChange = true;
+        this.unsafe().sendPacket( PacketConstants.DIM1_SWITCH );
+        this.unsafe().sendPacket( PacketConstants.DIM2_SWITCH );
     }
 
     @Override

@@ -55,6 +55,7 @@ public class Configuration implements ProxyConfig
     private Collection<String> disabledCommands;
     private int throttle = 4000;
     private boolean ipForward;
+    private boolean preventProxyConnections;
     private Favicon favicon;
     private int compressionThreshold = 256;
     private String customServerName = "HexaCord";
@@ -85,6 +86,7 @@ public class Configuration implements ProxyConfig
         playerLimit = adapter.getInt( "player_limit", playerLimit );
         throttle = adapter.getInt( "connection_throttle", throttle );
         ipForward = adapter.getBoolean( "ip_forward", ipForward );
+        preventProxyConnections = adapter.getBoolean( "prevent_proxy_connections", preventProxyConnections );
         compressionThreshold = adapter.getInt( "network_compression_threshold", compressionThreshold );
         customServerName = adapter.getString( "custom_server_name", "HexaCord" );
         alwaysHandlePackets = adapter.getBoolean( "always_handle_packets", false );
@@ -151,6 +153,11 @@ public class Configuration implements ProxyConfig
     public String getCustomServerName()
     {
         return customServerName;
+    }
+
+    public boolean isPreventProxyConnections()
+    {
+        return preventProxyConnections;
     }
 
 	@Override

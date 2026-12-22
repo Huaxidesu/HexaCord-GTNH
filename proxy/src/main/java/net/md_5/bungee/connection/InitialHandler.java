@@ -75,6 +75,7 @@ public class InitialHandler extends PacketHandler implements PendingConnection
     private Handshake handshake;
     @Getter
     private LoginRequest loginRequest;
+    private String name;
     private EncryptionRequest request;
     @Getter
     private final List<PluginMessage> relayMessages = new BoundedArrayList<>( 128 );
@@ -405,6 +406,10 @@ public class InitialHandler extends PacketHandler implements PendingConnection
         String encodedHash = URLEncoder.encode( new BigInteger( sha.digest() ).toString( 16 ), "UTF-8" );
 
         String authURL = "https://sessionserver.mojang.com/session/minecraft/hasJoined?username=" + encName + "&serverId=" + encodedHash;
+        if ( BungeeCord.getInstance().config.isPreventProxyConnections() )
+        {
+            authURL += "&ip=" + URLEncoder.encode( getAddress().getAddress().getHostAddress(), "UTF-8" );
+        }
 
         Callback<String> handler = new Callback<String>()
         {
@@ -414,9 +419,10 @@ public class InitialHandler extends PacketHandler implements PendingConnection
                 if ( error == null )
                 {
                     LoginResult obj = BungeeCord.getInstance().gson.fromJson( result, LoginResult.class );
-                    if ( obj != null )
+                    if ( obj != null && obj.getId() != null )
                     {
                         loginProfile = obj;
+                        name = obj.getName();
                         uniqueId = Util.getUUID( obj.getId() );
                         finish();
                         return;
@@ -564,6 +570,10 @@ public class InitialHandler extends PacketHandler implements PendingConnection
     @Override
     public String getName()
     {
+        if ( name != null )
+        {
+            return name;
+        }
         return ( loginRequest == null ) ? null : loginRequest.getData();
     }
 
