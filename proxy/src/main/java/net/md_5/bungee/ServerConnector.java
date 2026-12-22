@@ -296,12 +296,13 @@ public class ServerConnector extends PacketHandler
                 user.unsafe().sendPacket( new Respawn( ( login.getDimension() >= 0 ? -1 : 0 ), login.getDifficulty(), login.getGameMode(), login.getLevelType() ) );
             }
 
+            user.sendDimensionSwitch();
             user.setServerEntityId( login.getEntityId() );
+            user.setClientEntityId( login.getEntityId() );
+            Login modLogin = new Login( login.getEntityId(), login.getGameMode(), login.getDimension(), login.getDifficulty(),
+                    (byte) user.getPendingConnection().getListener().getTabListSize(), login.getLevelType(), login.getViewDistance(), login.isReducedDebugInfo() );
+            user.unsafe().sendPacket( modLogin );
             user.unsafe().sendPacket( new Respawn( login.getDimension(), login.getDifficulty(), login.getGameMode(), login.getLevelType() ) );
-            if ( user.getPendingConnection().getVersion() >= ProtocolConstants.MINECRAFT_1_14 )
-            {
-                user.unsafe().sendPacket( new ViewDistance( login.getViewDistance() ) );
-            }
             user.setDimension( login.getDimension() );
 
             // Remove from old servers

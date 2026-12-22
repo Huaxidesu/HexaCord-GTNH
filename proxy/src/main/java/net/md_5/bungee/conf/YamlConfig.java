@@ -3,9 +3,10 @@ package net.md_5.bungee.conf;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStreamWriter;
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -173,7 +174,7 @@ public class YamlConfig implements ConfigurationAdapter
     {
         try
         {
-            try ( FileWriter wr = new FileWriter( file ) )
+            try ( OutputStreamWriter wr = new OutputStreamWriter( new FileOutputStream( file ), "UTF-8" ) )
             {
                 yaml.dump( config, wr );
             }
