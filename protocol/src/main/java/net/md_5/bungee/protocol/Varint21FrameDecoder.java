@@ -40,11 +40,6 @@ public class Varint21FrameDecoder extends ByteToMessageDecoder
             if ( buf[i] >= 0 )
             {
                 int length = DefinedPacket.readVarInt( Unpooled.wrappedBuffer( buf ) );
-                if ( length == 0 )
-                {
-                    throw new CorruptedFrameException( "Empty Packet!" );
-                }
-
                 if ( in.readableBytes() < length )
                 {
                     in.resetReaderIndex();

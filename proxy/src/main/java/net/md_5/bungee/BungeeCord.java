@@ -19,8 +19,9 @@ import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
 import io.netty.util.ResourceLeakDetector;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -82,6 +83,7 @@ import net.md_5.bungee.command.ConsoleCommandCompleter;
 import net.md_5.bungee.command.ConsoleCommandSender;
 import net.md_5.bungee.compress.CompressFactory;
 import net.md_5.bungee.conf.Configuration;
+import net.md_5.bungee.conf.EncodingResourceBundleControl;
 import net.md_5.bungee.conf.YamlConfig;
 import net.md_5.bungee.forge.ForgeConstants;
 import net.md_5.bungee.log.BungeeLogger;
@@ -200,10 +202,10 @@ public class BungeeCord extends ProxyServer
 
         try
         {
-            baseBundle = ResourceBundle.getBundle( "messages" );
+            baseBundle = ResourceBundle.getBundle( "messages", new EncodingResourceBundleControl( "UTF-8" ) );
         } catch ( MissingResourceException ex )
         {
-            baseBundle = ResourceBundle.getBundle( "messages", Locale.ENGLISH );
+            baseBundle = ResourceBundle.getBundle( "messages", Locale.ENGLISH, new EncodingResourceBundleControl( "UTF-8" ) );
         }
         reloadMessages();
 
@@ -551,7 +553,8 @@ public class BungeeCord extends ProxyServer
         File file = new File( "messages.properties" );
         if ( file.isFile() )
         {
-            try ( FileReader rd = new FileReader( file ) )
+            try ( FileInputStream fis = new FileInputStream( file );
+                 InputStreamReader rd = new InputStreamReader( fis, "UTF-8" ) )
             {
                 customBundle = new PropertyResourceBundle( rd );
             } catch ( IOException ex )

@@ -767,4 +767,16 @@ public final class UserConnection implements ProxiedPlayer
     {
         return serverSentScoreboard;
     }
+
+    public void sendDimensionSwitch()
+    {
+        this.dimensionChange = true;
+        this.unsafe().sendPacket( PacketConstants.DIM1_SWITCH );
+        this.unsafe().sendPacket( PacketConstants.DIM2_SWITCH );
+    }
+
+    public Channel getClientChannel()
+    {
+        return this.ch.getHandle();
+    }
 }

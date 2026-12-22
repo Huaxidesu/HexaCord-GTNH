@@ -34,7 +34,11 @@ public class MinecraftDecoder extends MessageToMessageDecoder<ByteBuf>
         {
             int packetId = DefinedPacket.readVarInt( in );
 
-            DefinedPacket packet = prot.createPacket( packetId, protocolVersion );
+            DefinedPacket packet = null;
+            if ( packetId >= 0 && packetId <= 255 )
+            {
+                packet = prot.createPacket( packetId, protocolVersion );
+            }
             if ( packet != null )
             {
                 packet.read( in, prot.getDirection(), protocolVersion );
