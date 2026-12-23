@@ -11,19 +11,21 @@
 - 仅面向旧版 1.7.10 服务端场景，不承诺修复其他 1.7 原生问题。
 - 原 HexagonMC 上游发布页：[HexagonMC/BungeeCord Releases](https://github.com/HexagonMC/BungeeCord/releases)；本仓库发布页：[HexaCord-GTNH Releases](https://github.com/Huaxidesu/HexaCord-GTNH/releases)。
 
-## 补丁清单
+## 补丁清单（本分支特色功能）
 
-| 类型 | 补丁内容 | 作用 | 来源 / 作者 |
-|---|---|---|---|
-| 协议健壮性 | 空包容忍（`Varint21FrameDecoder`） | 删除 `length == 0` 抛 `Empty Packet!` 的判断，避免空帧导致代理断线 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
-| 协议健壮性 | 包 ID 边界防护（`MinecraftDecoder`） | 仅对合法范围包 ID 调用 `createPacket`，避免异常包或自定义包导致代理异常 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
-| 本地化 | 消息资源 UTF-8 与中文内置提示（`EncodingResourceBundleControl`、`BungeeCord`、`messages.properties`） | 中文提示正常显示，外部与内置消息资源按 UTF-8 加载 | 继承自上游修补版本 v237，作者 [Imcc](https://gitee.com/Imcc/) |
-| 跨服 / 实体同步 | 旧版切服包序列与实体 ID 同步（`PacketConstants`、`UserConnection`、`ServerConnector`） | 1.7.10–1.14.1 切服时发送 DIM1/DIM2 切换包、同步服务端与客户端实体 ID 并重发 Login，避免地形或实体状态异常 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
-| 登录兼容 | 离线模式属性数组修复（`ServerConnector`） | `profile` 为空时使用空数组，避免 IP 转发离线模式读取 `properties.length` 抛空指针导致登录被踢 | 本仓库维护 |
-| 切服路径 | `connectNow` 切服包补全（`UserConnection`） | 服务端下线或踢出重定向时先发送切服包再连接，避免残留旧世界状态 | 本仓库维护（对照生产 v148 行为补全） |
-| 压缩 | `SetCompression` 阈值同步（`ServerConnector`） | 同时更新用户侧与后端通道压缩阈值，避免切服后压缩状态不一致 | 本仓库维护（对照生产 v148 行为补全） |
-| 首次登录维度 | 旧版首次登录不提前写入 `user.dimension`（`ServerConnector`） | 使首次切服先走同维度 Respawn 清理序列，与生产 v148 一致；1.15+ 保持上游逻辑 | 本仓库维护（对照生产 v148 行为补全） |
-| Forge 握手 | 旧版 Forge 1.7.10 握手状态机修正（`ForgeServerHandshakeState`） | 空负载安全处理；1.7.10 以 FML 握手 ACK 推进 `COMPLETE`；`COMPLETE` 仅由真实 ACK 推进 `DONE`，避免 ACK 与 `FORGE_REGISTER` 时序错位 | 本仓库维护（参考社区反馈补丁适配） |
+以下补丁构成本分支相对上游 HexagonMC/BungeeCord 的核心特色，完整列出、不做压缩；继承自上游修补版本的项目已标注作者 [Imcc](https://gitee.com/Imcc/)。
+
+| 类型 | 涉及模块 / 文件 | 补丁内容与行为 | 解决的问题 / 作用 | 来源 / 作者 |
+|---|---|---|---|---|
+| 协议健壮性 | `protocol`：`Varint21FrameDecoder` | 删除 `length == 0` 时抛出 `Empty Packet!` 的判断，零长度帧不再在帧解码阶段抛异常，继续交给后续解码流程处理 | 避免空负载帧导致代理解码器异常或连接断开 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
+| 协议健壮性 | `protocol`：`MinecraftDecoder` | 仅当 `packetId` 位于 `0..255` 时调用 `createPacket` 查表；超出范围的包 ID 不进入原版包解析，保留为未知/自定义负载继续透传 | 防止异常包或 GTNH 1.7.10 自定义包在包解析阶段触发越界或被误判，提升代理对模组客户端的兼容性 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
+| 本地化 | `proxy`：`EncodingResourceBundleControl`、`BungeeCord`、`messages.properties` | 新增 UTF-8 资源包控制类；内置 `messages` 与外部 `messages.properties` 统一按 UTF-8 读取；`already_connected`、`total_players` 两条内置提示改为中文 | 中文提示正常显示，避免不同系统默认编码导致消息乱码 | 继承自上游修补版本 v237，作者 [Imcc](https://gitee.com/Imcc/) |
+| 跨服 / 实体同步 | `proxy`：`PacketConstants`、`UserConnection`、`ServerConnector` | 对 1.7.10–1.14.1 切服发送 `DIM1_SWITCH` / `DIM2_SWITCH` 切换包，同时同步服务端与客户端实体 ID，重发 Login 后再发送后端 Respawn；1.15+ 保持上游原逻辑 | 修复旧版跨服时服务端与客户端实体 ID 不同步、切服后地形或实体状态残留、旧世界数据未清理等问题 | 继承自上游修补版本 v148 / v237，作者 [Imcc](https://gitee.com/Imcc/) |
+| 登录兼容 | `proxy`：`ServerConnector.connected` | 将 IP 转发登录时初始化的 `Property[] properties` 由 `null` 改为空数组 `new Property[0]`；离线模式没有认证档案时不再读取 `properties.length` | 修复离线模式经代理登录时的属性数组空指针，避免客户端登录阶段被代理踢出；Forge 握手仍可安全追加 FML 属性 | 本仓库维护 |
+| 切服路径 | `proxy`：`UserConnection.connectNow` | 服务端下线或踢出重定向到其他子服时，先调用 `sendDimensionSwitch()` 发送切服包，再连接目标后端，不再只设置 `dimensionChange` | 覆盖 `/server` 之外的自动重定向路径，避免重定向切服残留旧世界状态 | 本仓库维护（对照生产 v148 行为补全） |
+| 压缩 | `proxy`：`ServerConnector.handle(SetCompression)` | 收到后端 `SetCompression` 时，除更新后端通道外，同时调用 `user.setCompressionThreshold(...)` 同步用户侧阈值 | 避免切服或登录过程中用户侧与后端记录的压缩阈值不一致，导致后续封包压缩/解压异常 | 本仓库维护（对照生产 v148 行为补全） |
+| 首次登录维度 | `proxy`：`ServerConnector.handle(Login)` | 1.7.10–1.14.1 首次登录不提前把后端维度写入 `user.dimension`，使首次切服仍先走同维度 Respawn 清理序列；1.15+ 保留上游提前写入逻辑 | 使旧版首次切服的包序列与生产 v148 行为一致，避免首次切换时跳过旧版清理流程 | 本仓库维护（对照生产 v148 行为补全） |
+| Forge 握手 | `proxy`：`ForgeServerHandshakeState` | 读取 `data[0]` 前先检查 tag 与负载长度，空负载消息不再数组越界；1.7.10 在 `WAITINGCACK` 收到 `FML\|HS` 的 ACK（`data[0] == -1`）即进入 `COMPLETE`，不再等待单独 `FORGE_REGISTER`；`COMPLETE` 仅由真实 ACK 推进 `DONE`，迟到的 `FORGE_REGISTER` 不会提前消耗最终确认；1.15+ 保持上游逻辑 | 对齐旧版 Forge 1.7.10 真实握手时序，避免 ACK 与注册消息顺序不一致造成握手卡住、提前完成或状态错位 | 本仓库维护（参考社区反馈补丁适配） |
 
 ## 构建
 
