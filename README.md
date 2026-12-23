@@ -45,5 +45,5 @@ mvn -B -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true clean packag
 ## 许可与分发
 
 - 本仓库沿用上游 [LICENSE](LICENSE)：md_5 的 Modified BSD 3-Clause（2012）。
-- 允许源码与二进制再分发，但必须保留版权声明、条件列表与免责声明。二进制发布时请随附本 `LICENSE` 全文（例如作为 Release 附件或在发布页完整列出）；当前 JAR 内的 `META-INF/LICENSE`、`META-INF/NOTICE` 是第三方依赖声明，不包含本项目的 BSD 许可全文，不能只上传 JAR 而省略本许可。
+- 允许源码与二进制再分发，但必须保留版权声明、条件列表与免责声明。编译产物已内置 `META-INF/LICENSE-BungeeCord.txt`（本 `LICENSE` 全文），Release 同时提供 `LICENSE` 附件；JAR 内 `META-INF/LICENSE`、`META-INF/NOTICE` 等为第三方依赖声明，发布时请一并保留。
 - 许可证限制：未经作者书面许可，不得将本软件用于商业软件托管服务。
