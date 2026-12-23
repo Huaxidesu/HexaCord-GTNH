@@ -37,3 +37,6 @@ manifest.mf
 
 # delombok
 */src/main/lombok
+
+# local project documentation (kept out of the repository)
+/doc/
