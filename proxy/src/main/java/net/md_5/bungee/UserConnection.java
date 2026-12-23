@@ -226,7 +226,7 @@ public final class UserConnection implements ProxiedPlayer
 
     public void connectNow(ServerInfo target, ServerConnectEvent.Reason reason)
     {
-        dimensionChange = true;
+        sendDimensionSwitch();
         connect( target, reason );
     }
 

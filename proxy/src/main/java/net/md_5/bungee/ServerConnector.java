@@ -197,6 +197,7 @@ public class ServerConnector extends PacketHandler
     @Override
     public void handle(SetCompression setCompression) throws Exception
     {
+        user.setCompressionThreshold( setCompression.getThreshold() );
         ch.setCompressionThreshold( setCompression.getThreshold() );
     }
 
@@ -295,7 +296,15 @@ public class ServerConnector extends PacketHandler
                 }
             }
 
-            user.setDimension( login.getDimension() );
+            // HexaCord v148 repair build leaves the legacy client's dimension at its
+            // initial value here. The first server switch then always emits the
+            // same-dimension Respawn sequence before the explicit DIM1/DIM2 switch,
+            // which is what the 1.7.10 production proxy does. Modern versions keep
+            // the upstream bookkeeping.
+            if ( user.getPendingConnection().getVersion() > ProtocolConstants.MINECRAFT_1_14_1 )
+            {
+                user.setDimension( login.getDimension() );
+            }
         } else
         {
             user.getServer().setObsolete( true );
