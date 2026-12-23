@@ -35,6 +35,8 @@ public class MinecraftDecoder extends MessageToMessageDecoder<ByteBuf>
             int packetId = DefinedPacket.readVarInt( in );
 
             DefinedPacket packet = null;
+            // 仅对原版包 ID 范围做结构解析；其余 ID（含 GTNH 1.7.10 自定义客户端包与
+            // NEB 封装帧所处的未知 ID）保留原始负载透传，避免代理误解析或改写其内部字节。
             if ( packetId >= 0 && packetId <= 255 )
             {
                 packet = prot.createPacket( packetId, protocolVersion );
